@@ -190,9 +190,9 @@ MonoBehaviour:
   baseTarget: {fileID: 0}
   baseShootRange: 4
   playerAlertDistance: 4
-  minDistance: 2
+  minDistance: 3
   maxDistance: 6
-  returnDistanceMargin: 2
+  returnDistanceMargin: 3
   attackRange: 6
   shotInterval: 5
   bulletPrefab: {fileID: 7742799474096098468, guid: 93fed8a8ee32da242a055856f05529f4, type: 3}
@@ -216,6 +216,15 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  enableAutoJump: 1
+  autoJumpForce: 7
+  maxStepHeight: 1.1
+  stepCheckDistance: 0.12
+  autoJumpCooldown: 0.5
+  spawnBehavior: 1
+  spawnExitSpeed: 2
+  spawnDropThreshold: 0.5
+  maxSpawnExitDistance: 10
   canMove: 1
   autoMove: 1
 --- !u!114 &2747209617597600423

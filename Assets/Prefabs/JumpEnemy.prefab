@@ -292,6 +292,15 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 192
+  enableAutoJump: 1
+  autoJumpForce: 7
+  maxStepHeight: 1.1
+  stepCheckDistance: 0.12
+  autoJumpCooldown: 0.5
+  spawnBehavior: 1
+  spawnExitSpeed: 2
+  spawnDropThreshold: 0.5
+  maxSpawnExitDistance: 10
   canMove: 1
   autoMove: 1
 --- !u!114 &2750509239009717629
@@ -307,6 +316,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHP: 3
+  moneyReward: 5
 --- !u!114 &2603795803000297343
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,6 +330,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   jumpForce: 10
+  jumpCooldown: 0.5
+  baseTarget: {fileID: 0}
 --- !u!114 &-5533089354956824878
 MonoBehaviour:
   m_ObjectHideFlags: 0

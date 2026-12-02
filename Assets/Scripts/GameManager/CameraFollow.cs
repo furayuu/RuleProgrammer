@@ -21,19 +21,24 @@ public class CameraFollow : MonoBehaviour
     [Header("カメラ設定")]
     public float followSpeed = 5f;
 
+    [Header("上下追従設定")]
+    [Tooltip("プレイヤーがこの高さを超えた場合にカメラが上下追従する")]
+    public float verticalFollowThreshold = 2f;
+
     private Camera cam;
-    private float fixedY;
     private float fixedZ;
 
     private float mapLeft;
     private float mapRight;
+    private float mapBottom;
+    private float mapTop;
+
     private bool validMapBounds;
 
     void Start()
     {
         cam = GetComponent<Camera>();
 
-        fixedY = transform.position.y;
         fixedZ = transform.position.z;
 
         // Target が未設定の場合、Player タグから追従対象を取得する
@@ -50,7 +55,7 @@ public class CameraFollow : MonoBehaviour
         ClampCameraPosition();
     }
 
-    // Tilemap の範囲からワールド座標上の左右端を計算する
+    // Tilemap の範囲からワールド座標上の境界を計算する
     public void RefreshMapBounds()
     {
         if (boundaryTilemap == null)
@@ -84,14 +89,20 @@ public class CameraFollow : MonoBehaviour
 
         mapLeft = corners[0].x;
         mapRight = corners[0].x;
+        mapBottom = corners[0].y;
+        mapTop = corners[0].y;
 
         foreach (Vector3 corner in corners)
         {
             mapLeft = Mathf.Min(mapLeft, corner.x);
             mapRight = Mathf.Max(mapRight, corner.x);
+            mapBottom = Mathf.Min(mapBottom, corner.y);
+            mapTop = Mathf.Max(mapTop, corner.y);
         }
 
-        validMapBounds = mapRight > mapLeft;
+        validMapBounds =
+            mapRight > mapLeft &&
+            mapTop > mapBottom;
 
         if (!validMapBounds)
         {
@@ -105,7 +116,9 @@ public class CameraFollow : MonoBehaviour
         if (target == null || cam == null)
             return;
 
-        // プレイヤーの画面上の横位置を取得する（左端が 0、右端が 1）
+        Vector3 pos = transform.position;
+
+        // プレイヤーの画面上の横位置を取得する
         float screenX =
             cam.WorldToViewportPoint(target.position).x;
 
@@ -126,9 +139,7 @@ public class CameraFollow : MonoBehaviour
             moveX = (screenX - leftBoundary) * worldWidth;
         }
 
-        Vector3 pos = transform.position;
-
-        // 追従が必要な場合のみカメラを移動させる
+        // 左右方向を追従する
         if (Mathf.Abs(moveX) > 0.001f)
         {
             float smoothMove = Mathf.Lerp(
@@ -140,12 +151,35 @@ public class CameraFollow : MonoBehaviour
             pos.x += smoothMove;
         }
 
-        pos.y = fixedY;
+        // プレイヤーが上下の追従範囲を超えた場合のみカメラを動かす
+        float verticalDifference =
+            target.position.y - pos.y;
+
+        float targetY = pos.y;
+
+        if (verticalDifference > verticalFollowThreshold)
+        {
+            targetY =
+                target.position.y - verticalFollowThreshold;
+        }
+        else if (verticalDifference < -verticalFollowThreshold)
+        {
+            targetY =
+                target.position.y + verticalFollowThreshold;
+        }
+
+        // 上下方向を滑らかに追従する
+        pos.y = Mathf.Lerp(
+            pos.y,
+            targetY,
+            Mathf.Clamp01(followSpeed * Time.deltaTime)
+        );
+
         pos.z = fixedZ;
 
         transform.position = pos;
 
-        // 毎フレーム、カメラがマップの範囲外に出ないように制限する
+        // カメラがマップの範囲外に出ないように制限する
         ClampCameraPosition();
     }
 
@@ -154,23 +188,27 @@ public class CameraFollow : MonoBehaviour
         if (cam == null || !cam.orthographic || !validMapBounds)
             return;
 
-        // カメラの表示範囲の半分を計算する
         float halfCameraWidth =
             cam.orthographicSize * cam.aspect;
+
+        float halfCameraHeight =
+            cam.orthographicSize;
 
         float minCameraX = mapLeft + halfCameraWidth;
         float maxCameraX = mapRight - halfCameraWidth;
 
+        float minCameraY = mapBottom + halfCameraHeight;
+        float maxCameraY = mapTop - halfCameraHeight;
+
         Vector3 pos = transform.position;
 
-        // マップの幅がカメラの表示幅より狭い場合、カメラを中央に配置する
+        // マップの幅がカメラの表示幅より狭い場合
         if (minCameraX > maxCameraX)
         {
             pos.x = (mapLeft + mapRight) * 0.5f;
         }
         else
         {
-            // カメラの中心がマップの左右端を超えないように制限する
             pos.x = Mathf.Clamp(
                 pos.x,
                 minCameraX,
@@ -178,7 +216,20 @@ public class CameraFollow : MonoBehaviour
             );
         }
 
-        pos.y = fixedY;
+        // マップの高さがカメラの表示高さより狭い場合
+        if (minCameraY > maxCameraY)
+        {
+            pos.y = (mapBottom + mapTop) * 0.5f;
+        }
+        else
+        {
+            pos.y = Mathf.Clamp(
+                pos.y,
+                minCameraY,
+                maxCameraY
+            );
+        }
+
         pos.z = fixedZ;
 
         transform.position = pos;
