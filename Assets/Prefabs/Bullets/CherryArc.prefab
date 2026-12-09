@@ -166,6 +166,8 @@ MonoBehaviour:
   explosionDamage: 1
   damageMultiplier: 1
   explosionEffect: {fileID: 8797989010409973779, guid: 0e3519332a8d0494d98e9158d5b831a7, type: 3}
+  explosionSound: {fileID: 8300000, guid: 7d72576148da8c14fb4ca9f5b52f8070, type: 3}
+  explosionVolume: 1
 --- !u!114 &4728919253932012522
 MonoBehaviour:
   m_ObjectHideFlags: 0

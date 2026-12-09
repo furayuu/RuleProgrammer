@@ -9,6 +9,14 @@ public class EnemyHealth : MonoBehaviour
     [Header("Reward")]
     public int moneyReward = 5;
 
+    [Header("Damage Sound")]
+    [Tooltip("ダメージを受けたときに再生する効果音")]
+    public AudioClip damageSound;
+
+    [Tooltip("ダメージ効果音の音量")]
+    [Range(0f, 1f)]
+    public float damageVolume = 1f;
+
     private int currentHP;
     private bool isDead = false;
 
@@ -34,6 +42,16 @@ public class EnemyHealth : MonoBehaviour
 
         currentHP -= damage;
         currentHP = Mathf.Max(currentHP, 0);
+
+        // ダメージ効果音を再生する
+        if (damageSound != null)
+        {
+            AudioSource.PlayClipAtPoint(
+                damageSound,
+                transform.position,
+                damageVolume
+            );
+        }
 
         if (animator != null)
             animator.SetTrigger("Hit");
@@ -68,7 +86,7 @@ public class EnemyHealth : MonoBehaviour
 
         if (rushEnemy != null)
             rushEnemy.MarkDead();
-        
+
         // 通常の移動を停止する
         EnemyMove enemyMove = GetComponent<EnemyMove>();
 
@@ -83,7 +101,7 @@ public class EnemyHealth : MonoBehaviour
 
         if (rb != null)
             rb.velocity = Vector2.zero;
-        
+
         // 死亡アニメーションを再生する
         if (animator != null)
             animator.SetTrigger("Hit");

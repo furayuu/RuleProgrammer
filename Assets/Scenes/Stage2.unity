@@ -11572,6 +11572,8 @@ MonoBehaviour:
   selectedThrowFruit: 4
   firePoint: {fileID: 139718671}
   attackCooldown: 0.5
+  attackSound: {fileID: 8300000, guid: 452687ce5de2cec4993ba8100b454b7c, type: 3}
+  attackVolume: 1
   bulletSpeed: 10
   throwHeight: 3
   throwDuration: 0.8

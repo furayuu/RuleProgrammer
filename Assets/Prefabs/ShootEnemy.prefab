@@ -221,10 +221,6 @@ MonoBehaviour:
   maxStepHeight: 1.1
   stepCheckDistance: 0.12
   autoJumpCooldown: 0.5
-  spawnBehavior: 1
-  spawnExitSpeed: 2
-  spawnDropThreshold: 0.5
-  maxSpawnExitDistance: 10
   canMove: 1
   autoMove: 1
 --- !u!114 &2747209617597600423
@@ -241,6 +237,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHP: 3
   moneyReward: 5
+  damageSound: {fileID: 8300000, guid: be9f204748a4f19468474779b6ce168b, type: 3}
+  damageVolume: 1
 --- !u!1 &4726978496077186074
 GameObject:
   m_ObjectHideFlags: 0

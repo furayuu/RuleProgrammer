@@ -10,6 +10,14 @@ public class CherryEffect : FruitEffectBase
     public float damageMultiplier = 1f;
     public GameObject explosionEffect;
 
+    [Header("爆発効果音")]
+    [Tooltip("爆発時に再生する効果音")]
+    public AudioClip explosionSound;
+
+    [Tooltip("爆発音の音量")]
+    [Range(0f, 1f)]
+    public float explosionVolume = 1f;
+
     // 爆発が重複して発生しないようにする
     private bool hasExploded = false;
 
@@ -36,6 +44,16 @@ public class CherryEffect : FruitEffectBase
                 transform.position,
                 Quaternion.identity
             );
+
+            // 爆発効果音を再生する
+            if (explosionSound != null)
+            {
+                AudioSource.PlayClipAtPoint(
+                    explosionSound,
+                    transform.position,
+                    explosionVolume
+                );
+            }
         }
 
         // 爆発範囲内の敵を検索する
