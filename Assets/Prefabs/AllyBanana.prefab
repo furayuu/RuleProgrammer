@@ -47,7 +47,7 @@ GameObject:
   - component: {fileID: 1101782057070623924}
   - component: {fileID: 4332592314647083168}
   m_Layer: 11
-  m_Name: Ally
+  m_Name: AllyBanana
   m_TagString: Ally
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -217,6 +217,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHP: 5
+  ownerBuildPoint: {fileID: 0}
 --- !u!114 &4332592314647083168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -233,5 +234,5 @@ MonoBehaviour:
   attackInterval: 2
   throwHeight: 2
   throwDuration: 0.5
-  projectilePrefab: {fileID: 7649815238137498395, guid: d0632d5c8cad4e845a298b7900a55535, type: 3}
+  projectilePrefab: {fileID: 4151207390520861030, guid: 82c1351f18cf92b49bdd5587997cd5fa, type: 3}
   firePoint: {fileID: 1247425286503801153}
