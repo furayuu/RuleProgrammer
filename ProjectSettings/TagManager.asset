@@ -11,6 +11,7 @@ TagManager:
   - Ally
   - Bullet
   - Base
+  - Boundary
   layers:
   - Default
   - TransparentFX
@@ -25,8 +26,8 @@ TagManager:
   - EnemyAtk
   - Ally
   - Base
-  - 
-  - 
+  - Boundary
+  - BuildPoint
   - 
   - 
   - 

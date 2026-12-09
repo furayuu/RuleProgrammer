@@ -1,35 +1,21 @@
-
 using UnityEngine;
 
 public class ShootingEnemy : MonoBehaviour
 {
     [Header("Base Target")]
-    [Tooltip("基地のTransform。未設定の場合は BaseHealth から自動取得")]
+    [Tooltip("基地のTransform。未設定の場合はEnemyMoveが取得した基地を使用")]
     public Transform baseTarget;
-
-    [Tooltip("基地の射撃範囲")]
     public float baseShootRange = 6f;
 
     [Header("Player Detection")]
-    [Tooltip("プレイヤーを警戒し始める距離")]
     public float playerAlertDistance = 6f;
-
-    [Tooltip("プレイヤーが近づきすぎた場合に後退する距離")]
     public float minDistance = 3f;
-
-    [Tooltip("プレイヤーから離れすぎないための距離")]
     public float maxDistance = 6f;
-
-    [Tooltip("プレイヤーがこの距離より遠くなると基地攻撃に戻るための追加距離")]
     public float returnDistanceMargin = 2f;
 
     [Header("Shoot")]
-    [Tooltip("Player と Ally を攻撃できる最大距離")]
     public float attackRange = 8f;
-
-    [Tooltip("射撃間隔")]
     public float shotInterval = 1f;
-
     public GameObject bulletPrefab;
     public Transform firePoint;
 
@@ -37,14 +23,11 @@ public class ShootingEnemy : MonoBehaviour
     public float targetRefreshTime = 0.2f;
 
     private EnemyMove enemyMove;
-
     private float shotTimer;
     private float targetTimer;
-
     private Transform attackTarget;
     private Transform playerTarget;
-
-    private bool respondingToPlayer = false;
+    private bool respondingToPlayer;
 
     void Start()
     {
@@ -57,46 +40,31 @@ public class ShootingEnemy : MonoBehaviour
             return;
         }
 
-        // Disable the default movement toward the player.
-        enemyMove.autoMove = false;
-
-        // Automatically find the base if it was not assigned.
         if (baseTarget == null)
         {
             BaseHealth baseHealth = FindObjectOfType<BaseHealth>();
-
             if (baseHealth != null)
                 baseTarget = baseHealth.transform;
         }
 
-        if (baseTarget == null)
-        {
-            Debug.LogError(
-                "ShootingEnemy: Base not found. Assign Base Target in the Inspector.",
-                this
-            );
-        }
-
         if (bulletPrefab == null)
-        {
             Debug.LogError("ShootingEnemy: Bullet Prefab is not assigned.", this);
-        }
 
         if (firePoint == null)
-        {
             Debug.LogError("ShootingEnemy: Fire Point is not assigned.", this);
-        }
     }
 
     void Update()
     {
+        if (baseTarget == null)
+            baseTarget = enemyMove.GetBaseTarget();
+
         UpdatePlayerMode();
         MoveControl();
         UpdateTarget();
         ShotControl();
     }
 
-    // Decide whether to defend against the approaching player.
     void UpdatePlayerMode()
     {
         playerTarget = enemyMove.GetPlayer();
@@ -107,85 +75,47 @@ public class ShootingEnemy : MonoBehaviour
             return;
         }
 
-        float playerDistance = Mathf.Abs(
-            playerTarget.position.x - transform.position.x
-        );
+        float playerDistance = Vector2.Distance(transform.position, playerTarget.position);
 
-        if (!respondingToPlayer &&
-            playerDistance <= playerAlertDistance)
-        {
+        if (!respondingToPlayer && playerDistance <= playerAlertDistance)
             respondingToPlayer = true;
-        }
         else if (respondingToPlayer &&
                  playerDistance > playerAlertDistance + returnDistanceMargin)
-        {
             respondingToPlayer = false;
-        }
     }
 
-    // Player mode: maintain distance from the player.
-    // Normal mode: advance toward the base and stop within shooting range.
     void MoveControl()
     {
         if (respondingToPlayer && playerTarget != null)
         {
-            float distance = Mathf.Abs(
-                playerTarget.position.x - transform.position.x
-            );
-
-            float direction = Mathf.Sign(
-                playerTarget.position.x - transform.position.x
-            );
+            float distance = Vector2.Distance(transform.position, playerTarget.position);
+            float direction = Mathf.Sign(playerTarget.position.x - transform.position.x);
 
             if (distance < minDistance)
-            {
-                // Too close: retreat.
-                enemyMove.Move(-direction);
-            }
+                enemyMove.SetMovementOverride(-direction);
             else if (distance > maxDistance)
-            {
-                // Still in player mode: move back toward the player.
-                enemyMove.Move(direction);
-            }
+                enemyMove.SetMovementOverride(direction);
             else
-            {
-                // Maintain a suitable distance.
-                enemyMove.Move(0f);
-            }
+                enemyMove.SetMovementOverride(0f);
 
             return;
         }
 
-        if (baseTarget == null)
+        if (baseTarget != null &&
+            enemyMove.HasDetectedBase() &&
+            Vector2.Distance(transform.position, baseTarget.position) <= baseShootRange)
         {
-            enemyMove.Move(0f);
-            return;
-        }
-
-        float baseDistance = Mathf.Abs(
-            baseTarget.position.x - transform.position.x
-        );
-
-        if (baseDistance > baseShootRange)
-        {
-            float direction = Mathf.Sign(
-                baseTarget.position.x - transform.position.x
-            );
-
-            enemyMove.Move(direction);
+            enemyMove.SetMovementOverride(0f);
         }
         else
         {
-            // Reached the base shooting position.
-            enemyMove.Move(0f);
+            enemyMove.ClearMovementOverride();
         }
     }
 
-    // Refresh the current attack target periodically.
     void UpdateTarget()
     {
         targetTimer += Time.deltaTime;
-
         if (targetTimer < targetRefreshTime)
             return;
 
@@ -194,33 +124,21 @@ public class ShootingEnemy : MonoBehaviour
         Transform nearestTarget = GetNearestTarget();
 
         if (nearestTarget != null)
-        {
-            // Attack the nearest Player or Ally in range.
             attackTarget = nearestTarget;
-        }
         else if (baseTarget != null &&
-                 GetHorizontalDistance(baseTarget) <= baseShootRange)
-        {
-            // If no Player or Ally is in range, attack the base.
+                 enemyMove.HasDetectedBase() &&
+                 Vector2.Distance(transform.position, baseTarget.position) <= baseShootRange)
             attackTarget = baseTarget;
-        }
         else
-        {
             attackTarget = null;
-        }
     }
 
     void ShotControl()
     {
-        if (attackTarget == null ||
-            bulletPrefab == null ||
-            firePoint == null)
-        {
+        if (attackTarget == null || bulletPrefab == null || firePoint == null)
             return;
-        }
 
         shotTimer += Time.deltaTime;
-
         if (shotTimer >= shotInterval)
         {
             shotTimer = 0f;
@@ -233,50 +151,31 @@ public class ShootingEnemy : MonoBehaviour
         if (target == null)
             return;
 
-        Vector2 direction =
-            ((Vector2)target.position - (Vector2)firePoint.position).normalized;
+        Vector2 direction = ((Vector2)target.position - (Vector2)firePoint.position).normalized;
 
-        GameObject bullet = Instantiate(
-            bulletPrefab,
-            firePoint.position,
-            Quaternion.identity
-        );
-
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
         EnemyBullet enemyBullet = bullet.GetComponent<EnemyBullet>();
 
         if (enemyBullet != null)
-        {
             enemyBullet.SetDirection(direction);
-        }
         else
         {
-            Debug.LogError(
-                "ShootingEnemy: Bullet Prefab requires EnemyBullet!",
-                bullet
-            );
+            Debug.LogError("ShootingEnemy: Bullet Prefab requires EnemyBullet!", bullet);
             Destroy(bullet);
         }
     }
 
-    // Find the nearest Player or Ally within attackRange.
     Transform GetNearestTarget()
     {
         Transform nearest = null;
         float nearestDistance = attackRange;
 
-        GameObject[] players =
-            GameObject.FindGameObjectsWithTag("Player");
-
-        GameObject[] allies =
-            GameObject.FindGameObjectsWithTag("Ally");
+        GameObject[] players = GameObject.FindGameObjectsWithTag("Player");
+        GameObject[] allies = GameObject.FindGameObjectsWithTag("Ally");
 
         foreach (GameObject obj in players)
         {
-            float distance = Vector2.Distance(
-                transform.position,
-                obj.transform.position
-            );
-
+            float distance = Vector2.Distance(transform.position, obj.transform.position);
             if (distance <= nearestDistance)
             {
                 nearestDistance = distance;
@@ -286,11 +185,7 @@ public class ShootingEnemy : MonoBehaviour
 
         foreach (GameObject obj in allies)
         {
-            float distance = Vector2.Distance(
-                transform.position,
-                obj.transform.position
-            );
-
+            float distance = Vector2.Distance(transform.position, obj.transform.position);
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
@@ -299,10 +194,5 @@ public class ShootingEnemy : MonoBehaviour
         }
 
         return nearest;
-    }
-
-    float GetHorizontalDistance(Transform target)
-    {
-        return Mathf.Abs(target.position.x - transform.position.x);
     }
 }

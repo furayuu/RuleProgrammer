@@ -216,6 +216,12 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  boundaryLayer:
+    serializedVersion: 2
+    m_Bits: 8192
+  boundaryCheckDistance: 0.35
+  obstacleCheckDistance: 0.35
+  baseDetectionRange: 6
   enableAutoJump: 1
   autoJumpForce: 7
   maxStepHeight: 1.1

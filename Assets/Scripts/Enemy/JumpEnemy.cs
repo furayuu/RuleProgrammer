@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class JumpEnemy : MonoBehaviour
@@ -11,14 +10,13 @@ public class JumpEnemy : MonoBehaviour
     public float jumpCooldown = 0.5f;
 
     [Header("Base Target")]
-    [Tooltip("未設定の場合はBaseHealthから自動取得")]
+    [Tooltip("既存Prefabとの互換性用。未設定でもEnemyMoveが基地を取得します")]
     public Transform baseTarget;
 
     private Rigidbody2D rb;
     private EnemyMove enemyMove;
     private EnemyHealth enemyHealth;
-
-    private float jumpTimer = 0f;
+    private float jumpTimer;
 
     void Start()
     {
@@ -26,107 +24,50 @@ public class JumpEnemy : MonoBehaviour
         enemyMove = GetComponent<EnemyMove>();
         enemyHealth = GetComponent<EnemyHealth>();
 
-        if (rb == null)
+        if (rb == null || enemyMove == null)
         {
-            Debug.LogError("JumpEnemy requires Rigidbody2D!");
+            Debug.LogError("JumpEnemy requires Rigidbody2D and EnemyMove!", this);
             enabled = false;
             return;
         }
 
-        if (enemyMove == null)
-        {
-            Debug.LogError("JumpEnemy requires EnemyMove!");
-            enabled = false;
-            return;
-        }
-
-        // EnemyMoveによるプレイヤー追跡を無効にする
-        enemyMove.autoMove = false;
-
-        // 基地を自動取得する
         if (baseTarget == null)
         {
             BaseHealth baseHealth = FindObjectOfType<BaseHealth>();
-
             if (baseHealth != null)
-            {
                 baseTarget = baseHealth.transform;
-            }
-        }
-
-        if (baseTarget == null)
-        {
-            Debug.LogError(
-                "JumpEnemy: Base target not found. " +
-                "Assign Base Target in the Inspector."
-            );
         }
     }
 
     void Update()
     {
-        // 死亡した敵は移動しない
         if (enemyHealth != null && enemyHealth.IsDead)
-        {
-            enemyMove.Move(0f);
             return;
-        }
 
         if (jumpTimer > 0f)
-        {
             jumpTimer -= Time.deltaTime;
-        }
-
-        // 基地に向かって移動する
-        if (baseTarget != null)
-        {
-            float direction = Mathf.Sign(
-                baseTarget.position.x - transform.position.x
-            );
-
-            enemyMove.Move(direction);
-        }
-        else
-        {
-            enemyMove.Move(0f);
-        }
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        // 死亡した敵はジャンプできない
         if (enemyHealth != null && enemyHealth.IsDead)
             return;
 
-        if (!other.CompareTag("JumpTrigger"))
-            return;
-
-        if (jumpTimer > 0f)
+        if (!other.CompareTag("JumpTrigger") || jumpTimer > 0f)
             return;
 
         JumpTrigger trigger = other.GetComponent<JumpTrigger>();
-
         if (trigger == null)
             return;
 
-        // 現在の進行方向を確認する
         bool facingRight = transform.localScale.x > 0f;
 
-        // 右向き専用のトリガー
-        if (trigger.jumpDirection == JumpTrigger.JumpDirection.Right
-            && !facingRight)
-        {
+        if (trigger.jumpDirection == JumpTrigger.JumpDirection.Right && !facingRight)
             return;
-        }
 
-        // 左向き専用のトリガー
-        if (trigger.jumpDirection == JumpTrigger.JumpDirection.Left
-            && facingRight)
-        {
+        if (trigger.jumpDirection == JumpTrigger.JumpDirection.Left && facingRight)
             return;
-        }
 
-        // 空中では再ジャンプしない
         if (!enemyMove.IsGrounded())
             return;
 
@@ -135,12 +76,7 @@ public class JumpEnemy : MonoBehaviour
 
     void Jump()
     {
-        // ジャンプする
-        rb.velocity = new Vector2(
-            rb.velocity.x,
-            jumpForce
-        );
-
+        rb.velocity = new Vector2(rb.velocity.x, jumpForce);
         jumpTimer = jumpCooldown;
     }
 }
