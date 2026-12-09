@@ -10,6 +10,10 @@ public class BuildManager : MonoBehaviour
 
     [Header("Ally Prefabs")]
     public GameObject appleAllyPrefab;
+    public GameObject bananaAllyPrefab;
+    public GameObject cherryAllyPrefab;
+    public GameObject orangeAllyPrefab;
+    public GameObject melonAllyPrefab;
 
     [Header("Cost")]
     public int appleCost = 15;
@@ -88,6 +92,158 @@ public class BuildManager : MonoBehaviour
 
         GameObject ally = Instantiate(
             appleAllyPrefab,
+            currentBuildPoint.buildPosition.position,
+            Quaternion.identity);
+
+        if (ally != null)
+        {
+            currentBuildPoint.currentAlly = ally;
+            currentBuildPoint.hasAlly = true;
+
+            AllyHealth health = ally.GetComponent<AllyHealth>();
+
+            if (health != null)
+            {
+                health.ownerBuildPoint = currentBuildPoint;
+            }
+        }
+
+        CloseBuildMenu();
+    }
+
+    public void BuildBanana()
+    {
+        if (currentBuildPoint == null)
+            return;
+
+        if (appleAllyPrefab == null)
+        {
+            Debug.LogError("Apple Ally Prefab is Missing!");
+            return;
+        }
+
+        if (!GameManager.Instance.SpendMoney(appleCost))
+        {
+            Debug.Log("Not enough money");
+            return;
+        }
+
+        GameObject ally = Instantiate(
+            bananaAllyPrefab,
+            currentBuildPoint.buildPosition.position,
+            Quaternion.identity);
+
+        if (ally != null)
+        {
+            currentBuildPoint.currentAlly = ally;
+            currentBuildPoint.hasAlly = true;
+
+            AllyHealth health = ally.GetComponent<AllyHealth>();
+
+            if (health != null)
+            {
+                health.ownerBuildPoint = currentBuildPoint;
+            }
+        }
+
+        CloseBuildMenu();
+    }
+
+    public void BuildCherry()
+    {
+        if (currentBuildPoint == null)
+            return;
+
+        if (appleAllyPrefab == null)
+        {
+            Debug.LogError("Apple Ally Prefab is Missing!");
+            return;
+        }
+
+        if (!GameManager.Instance.SpendMoney(appleCost))
+        {
+            Debug.Log("Not enough money");
+            return;
+        }
+
+        GameObject ally = Instantiate(
+            cherryAllyPrefab,
+            currentBuildPoint.buildPosition.position,
+            Quaternion.identity);
+
+        if (ally != null)
+        {
+            currentBuildPoint.currentAlly = ally;
+            currentBuildPoint.hasAlly = true;
+
+            AllyHealth health = ally.GetComponent<AllyHealth>();
+
+            if (health != null)
+            {
+                health.ownerBuildPoint = currentBuildPoint;
+            }
+        }
+
+        CloseBuildMenu();
+    }
+
+    public void BuildMelon()
+    {
+        if (currentBuildPoint == null)
+            return;
+
+        if (appleAllyPrefab == null)
+        {
+            Debug.LogError("Apple Ally Prefab is Missing!");
+            return;
+        }
+
+        if (!GameManager.Instance.SpendMoney(appleCost))
+        {
+            Debug.Log("Not enough money");
+            return;
+        }
+
+        GameObject ally = Instantiate(
+            melonAllyPrefab,
+            currentBuildPoint.buildPosition.position,
+            Quaternion.identity);
+
+        if (ally != null)
+        {
+            currentBuildPoint.currentAlly = ally;
+            currentBuildPoint.hasAlly = true;
+
+            AllyHealth health = ally.GetComponent<AllyHealth>();
+
+            if (health != null)
+            {
+                health.ownerBuildPoint = currentBuildPoint;
+            }
+        }
+
+        CloseBuildMenu();
+    }
+
+    public void BuildOrange()
+    {
+        if (currentBuildPoint == null)
+            return;
+
+        if (appleAllyPrefab == null)
+        {
+            Debug.LogError("Apple Ally Prefab is Missing!");
+            return;
+        }
+
+        if (!GameManager.Instance.SpendMoney(appleCost))
+        {
+            Debug.Log("Not enough money");
+            return;
+        }
+
+        GameObject ally = Instantiate(
+            orangeAllyPrefab,
             currentBuildPoint.buildPosition.position,
             Quaternion.identity);
 
