@@ -43,6 +43,16 @@ public class PlayerAttack : MonoBehaviour
 
     private float attackTimer;
 
+    [Header("Attack Sound")]
+    [Tooltip("攻撃時に再生する効果音")]
+    public AudioClip attackSound;
+
+    [Tooltip("効果音の音量")]
+    [Range(0f, 1f)]
+    public float attackVolume = 1f;
+
+    private AudioSource audioSource;
+
     [Header("Direct Attack")]
     public float bulletSpeed = 10f;
 
@@ -66,6 +76,28 @@ public class PlayerAttack : MonoBehaviour
     public float damageMultiplier = 1f;
     public float attackSpeedMultiplier = 1f;
     public float throwSpeedMultiplier = 1f;
+
+    // AudioSourceを取得
+    void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        audioSource.playOnAwake = false;
+    }
+
+    // 攻撃効果音を再生
+    void PlayAttackSound()
+    {
+        if (attackSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(attackSound, attackVolume);
+        }
+    }
 
     // 選択中の直射フルーツを取得する
     GameObject GetDirectFruitPrefab()
@@ -168,6 +200,9 @@ public class PlayerAttack : MonoBehaviour
                 Quaternion.identity
             );
 
+        // 攻撃効果音
+        PlayAttackSound();
+
         Projectile projectile =
             bullet.GetComponent<Projectile>();
 
@@ -261,6 +296,9 @@ public class PlayerAttack : MonoBehaviour
                 Quaternion.identity
             );
 
+        // 攻撃効果音
+        PlayAttackSound();
+
         ProjectileArc arc =
             bullet.GetComponent<ProjectileArc>();
 
@@ -320,6 +358,9 @@ public class PlayerAttack : MonoBehaviour
                 firePoint.position,
                 Quaternion.identity
             );
+
+        // 攻撃効果音
+        PlayAttackSound();
 
         ProjectileArc arc =
             bullet.GetComponent<ProjectileArc>();

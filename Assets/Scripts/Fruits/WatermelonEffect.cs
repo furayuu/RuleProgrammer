@@ -9,6 +9,14 @@ public class WatermelonEffect : FruitEffectBase
     public int fragmentDamage = 3;
     public float fragmentSpeed = 5f;
 
+    [Header("Explosion Sound")]
+    [Tooltip("スイカ破裂時に再生する効果音")]
+    public AudioClip explosionSound;
+
+    [Tooltip("効果音の音量")]
+    [Range(0f, 1f)]
+    public float explosionVolume = 1f;
+
     private bool hasShattered = false;
     private Projectile projectile;
 
@@ -37,6 +45,16 @@ public class WatermelonEffect : FruitEffectBase
             return;
 
         hasShattered = true;
+
+        // 破裂効果音を再生する
+        if (explosionSound != null)
+        {
+            AudioSource.PlayClipAtPoint(
+                explosionSound,
+                transform.position,
+                explosionVolume
+            );
+        }
 
         if (fragmentPrefab != null)
         {

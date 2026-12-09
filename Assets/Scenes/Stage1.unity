@@ -1269,13 +1269,13 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 771036362}
-        m_TargetAssemblyTypeName: BuildManager, Assembly-CSharp
-        m_MethodName: BuildBanana
+      - m_Target: {fileID: 771036361}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
@@ -1603,19 +1603,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 545778887}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 771036362}
-        m_TargetAssemblyTypeName: BuildManager, Assembly-CSharp
-        m_MethodName: BuildOrange
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &545778887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1921,10 +1909,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildPanel: {fileID: 1059276947}
   appleAllyPrefab: {fileID: 5397688663232499860, guid: 527f8c30948ec0b479b9cbc022958f7f, type: 3}
-  bananaAllyPrefab: {fileID: 5397688663232499860, guid: fe959698fe6a13249ad01a28fafe8d0a, type: 3}
-  cherryAllyPrefab: {fileID: 5397688663232499860, guid: 487f8f51d48414a4a9b4416ee93cca66, type: 3}
-  orangeAllyPrefab: {fileID: 5397688663232499860, guid: d89736bb632eb8c459435a86cf7b4239, type: 3}
-  melonAllyPrefab: {fileID: 5397688663232499860, guid: 94ec7b0f0bfef794a939c39bf3cd465b, type: 3}
   appleCost: 15
 --- !u!4 &771036363
 Transform:
@@ -13062,19 +13046,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1338302773}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 771036362}
-        m_TargetAssemblyTypeName: BuildManager, Assembly-CSharp
-        m_MethodName: BuildMelon
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1338302773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14511,19 +14483,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1889004763}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 771036362}
-        m_TargetAssemblyTypeName: BuildManager, Assembly-CSharp
-        m_MethodName: BuildCherry
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1889004763
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15011,6 +14971,8 @@ MonoBehaviour:
   selectedThrowFruit: 2
   firePoint: {fileID: 139718671}
   attackCooldown: 0.5
+  attackSound: {fileID: 8300000, guid: 452687ce5de2cec4993ba8100b454b7c, type: 3}
+  attackVolume: 1
   bulletSpeed: 10
   throwHeight: 3
   throwDuration: 0.8

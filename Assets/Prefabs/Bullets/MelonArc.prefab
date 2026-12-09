@@ -166,6 +166,8 @@ MonoBehaviour:
   fragmentCount: 6
   fragmentDamage: 1
   fragmentSpeed: 10
+  explosionSound: {fileID: 8300000, guid: 7d72576148da8c14fb4ca9f5b52f8070, type: 3}
+  explosionVolume: 1
 --- !u!114 &7397570061958373375
 MonoBehaviour:
   m_ObjectHideFlags: 0
