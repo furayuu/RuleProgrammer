@@ -11,7 +11,7 @@ public class EnemySpawner : MonoBehaviour
     public float[] spawnWeights = new float[3] { 50f, 30f, 20f };
 
     [Header("スポーン地点")]
-    public Transform spawnPoint;
+    public Transform[] spawnPoints = new Transform[2];
 
     [Header("ウェーブごとの敵の数")]
     public int baseEnemyCount = 5;
@@ -100,9 +100,26 @@ public class EnemySpawner : MonoBehaviour
         }
 
         // スポーン地点が設定されているか確認する
-        if (spawnPoint == null)
+        if (spawnPoints == null || spawnPoints.Length == 0)
         {
-            Debug.LogError("EnemySpawnerのSpawn Pointが設定されていません。");
+            Debug.LogError("EnemySpawnerのSpawn Pointsが設定されていません。");
+            return;
+        }
+
+        bool hasValidSpawnPoint = false;
+
+        foreach (Transform point in spawnPoints)
+        {
+            if (point != null)
+            {
+                hasValidSpawnPoint = true;
+                break;
+            }
+        }
+
+        if (!hasValidSpawnPoint)
+        {
+            Debug.LogError("有効なSpawn Pointがありません。");
             return;
         }
 
@@ -132,13 +149,18 @@ public class EnemySpawner : MonoBehaviour
             if (prefab != null)
             {
                 // スポーン地点に敵を生成してリストに登録する
-                GameObject enemy = Instantiate(
-                    prefab,
-                    spawnPoint.position,
-                    Quaternion.identity
-                );
+                Transform selectedSpawnPoint = GetRandomSpawnPoint();
 
-                spawnedEnemies.Add(enemy);
+                if (selectedSpawnPoint != null)
+                {
+                    GameObject enemy = Instantiate(
+                        prefab,
+                        selectedSpawnPoint.position,
+                        Quaternion.identity
+                    );
+
+                    spawnedEnemies.Add(enemy);
+                }
             }
             else
             {
@@ -200,5 +222,22 @@ public class EnemySpawner : MonoBehaviour
         // 外部から出現確率を変更し、合計値を再計算する
         spawnWeights = newWeights;
         CalculateTotalWeight();
+    }
+
+    Transform GetRandomSpawnPoint()
+    {
+        List<Transform> validPoints = new List<Transform>();
+
+        foreach (Transform point in spawnPoints)
+        {
+            if (point != null)
+                validPoints.Add(point);
+        }
+
+        if (validPoints.Count == 0)
+            return null;
+
+        int index = Random.Range(0, validPoints.Count);
+        return validPoints[index];
     }
 }

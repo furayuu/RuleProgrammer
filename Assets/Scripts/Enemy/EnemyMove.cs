@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class EnemyMove : MonoBehaviour
@@ -11,6 +10,14 @@ public class EnemyMove : MonoBehaviour
     public float groundCheckRadius = 0.2f;
     public LayerMask groundLayer;
 
+    [Header("Boundary Check")]
+    public LayerMask boundaryLayer;
+    public float boundaryCheckDistance = 0.35f;
+    public float obstacleCheckDistance = 0.35f;
+
+    [Header("Base Detection")]
+    public float baseDetectionRange = 6f;
+
     [Header("Auto Jump")]
     public bool enableAutoJump = true;
     public float autoJumpForce = 7f;
@@ -18,62 +25,141 @@ public class EnemyMove : MonoBehaviour
     public float stepCheckDistance = 0.12f;
     public float autoJumpCooldown = 0.5f;
 
-    [HideInInspector]
-    public bool canMove = true;
+    [HideInInspector] public bool canMove = true;
+    [HideInInspector] public bool autoMove = true;
 
-    [HideInInspector]
-    public bool autoMove = true;
-
-    protected bool isGrounded;
-
-    private Transform player;
     private Rigidbody2D rb;
     private Animator animator;
     private Collider2D bodyCollider;
+    private Transform baseTarget;
 
+    private bool isGrounded;
+    private bool hasDetectedBase;
+    private float patrolDirection;
     private float jumpTimer;
+
+    private bool hasMovementOverride;
+    private float movementOverride;
 
     void Start()
     {
-        GameObject playerObj =
-            GameObject.FindGameObjectWithTag("Player");
-
-        if (playerObj != null)
-            player = playerObj.transform;
-
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         bodyCollider = GetComponent<Collider2D>();
+
+        BaseHealth baseHealth = FindObjectOfType<BaseHealth>();
+        if (baseHealth != null)
+            baseTarget = baseHealth.transform;
+
+        patrolDirection = Random.value < 0.5f ? -1f : 1f;
     }
 
     void Update()
     {
-        isGrounded = Physics2D.OverlapCircle(
-            groundCheck.position,
-            groundCheckRadius,
+        if (groundCheck != null)
+        {
+            isGrounded = Physics2D.OverlapCircle(
+                groundCheck.position,
+                groundCheckRadius,
+                groundLayer
+            );
+        }
+
+        if (animator != null)
+            animator.SetBool("IsGrounded", isGrounded);
+
+        if (jumpTimer > 0f)
+            jumpTimer -= Time.deltaTime;
+
+        CheckAutoJump();
+
+        if (!canMove || rb == null)
+            return;
+
+        CheckBaseDetection();
+
+        float direction = GetMovementDirection();
+
+        if (!hasDetectedBase && !hasMovementOverride)
+        {
+            bool shouldTurn = IsBoundaryAhead();
+
+            // 空中では通常の障害物判定を行わない
+            if (isGrounded && IsImpassableObstacleAhead())
+            {
+                shouldTurn = true;
+            }
+
+            if (shouldTurn)
+            {
+                patrolDirection *= -1f;
+                direction = patrolDirection;
+            }
+        }
+
+        ApplyMovement(direction);
+    }
+
+    void CheckBaseDetection()
+    {
+        if (hasDetectedBase || baseTarget == null)
+            return;
+
+        float distance = Vector2.Distance(
+            transform.position,
+            baseTarget.position
+        );
+
+        if (distance <= baseDetectionRange)
+            hasDetectedBase = true;
+    }
+
+    bool IsBoundaryAhead()
+    {
+        if (bodyCollider == null || boundaryCheckDistance <= 0f)
+            return false;
+
+        Bounds bounds = bodyCollider.bounds;
+        float direction = patrolDirection;
+
+        Vector2 origin = new Vector2(
+            bounds.center.x + direction * (bounds.extents.x + 0.02f),
+            bounds.center.y
+        );
+
+        RaycastHit2D hit = Physics2D.Raycast(
+            origin,
+            Vector2.right * direction,
+            boundaryCheckDistance,
+            boundaryLayer
+        );
+
+        return hit.collider != null;
+    }
+
+    bool IsImpassableObstacleAhead()
+    {
+        if (bodyCollider == null || obstacleCheckDistance <= 0f)
+            return false;
+
+        Bounds bounds = bodyCollider.bounds;
+        float direction = patrolDirection;
+
+        Vector2 origin = new Vector2(
+            bounds.center.x + direction * (bounds.extents.x + 0.02f),
+            bounds.min.y + maxStepHeight + 0.15f
+        );
+
+        RaycastHit2D hit = Physics2D.Raycast(
+            origin,
+            Vector2.right * direction,
+            obstacleCheckDistance,
             groundLayer
         );
 
-        animator.SetBool("IsGrounded", isGrounded);
-
-        if (jumpTimer > 0f)
-        {
-            jumpTimer -= Time.deltaTime;
-        }
-
-        // 自動的に一段高い地形をジャンプする
-        CheckAutoJump();
-
-        if (!canMove)
-            return;
-
-        if (autoMove)
-        {
-            MoveToPlayer();
-        }
+        return hit.collider != null;
     }
 
-    // 前方の地形を検出して自動ジャンプする
     void CheckAutoJump()
     {
         if (!enableAutoJump ||
@@ -83,25 +169,16 @@ public class EnemyMove : MonoBehaviour
             bodyCollider == null)
             return;
 
-        // 現在の移動方向を取得する
         float direction = Mathf.Sign(rb.velocity.x);
 
         if (Mathf.Abs(rb.velocity.x) < 0.05f)
             return;
 
-        // 現在の地面の高さを取得する
-        float groundY =
-            groundCheck.position.y - groundCheckRadius;
+        float groundY = groundCheck.position.y - groundCheckRadius;
 
-        // 敵の進行方向にある地面の位置を計算する
-        float checkX =
-            bodyCollider.bounds.center.x +
-            direction * (
-                bodyCollider.bounds.extents.x +
-                stepCheckDistance
-            );
+        float checkX = bodyCollider.bounds.center.x +
+            direction * (bodyCollider.bounds.extents.x + stepCheckDistance);
 
-        // 最大ジャンプ可能な高さから下方向に地面を探す
         Vector2 rayOrigin = new Vector2(
             checkX,
             groundY + maxStepHeight + 0.2f
@@ -117,59 +194,74 @@ public class EnemyMove : MonoBehaviour
         if (!hit)
             return;
 
-        // 前方の地面との高さの差を計算する
         float stepHeight = hit.point.y - groundY;
 
-        // 一段以内の高低差がある場合にジャンプする
-        if (stepHeight > 0.1f &&
-            stepHeight <= maxStepHeight)
-        {
+        if (stepHeight > 0.1f && stepHeight <= maxStepHeight)
             Jump();
-        }
     }
 
-    // 自動ジャンプを実行する
     void Jump()
     {
-        rb.velocity = new Vector2(
-            rb.velocity.x,
-            autoJumpForce
-        );
-
+        rb.velocity = new Vector2(rb.velocity.x, autoJumpForce);
         jumpTimer = autoJumpCooldown;
     }
 
-    void MoveToPlayer()
+    float GetMovementDirection()
     {
-        if (player == null)
-            return;
+        if (hasMovementOverride)
+            return movementOverride;
 
-        float direction =
-            Mathf.Sign(player.position.x - transform.position.x);
+        if (hasDetectedBase && baseTarget != null)
+            return Mathf.Sign(baseTarget.position.x - transform.position.x);
 
-        Move(direction);
+        return patrolDirection;
     }
 
-    public void Move(float direction)
+    void ApplyMovement(float direction)
     {
-        rb.velocity = new Vector2(
-            direction * moveSpeed,
-            rb.velocity.y
-        );
+        rb.velocity = new Vector2(direction * moveSpeed, rb.velocity.y);
 
-        if (direction != 0)
+        if (Mathf.Abs(direction) > 0.01f)
         {
-            transform.localScale = new Vector3(
-                direction > 0 ? 1 : -1,
-                1,
-                1
-            );
+            Vector3 scale = transform.localScale;
+            scale.x = Mathf.Abs(scale.x) * (direction > 0f ? 1f : -1f);
+            transform.localScale = scale;
         }
 
-        animator.SetBool(
-            "IsRunning",
-            Mathf.Abs(direction) > 0.01f
-        );
+        if (animator != null)
+            animator.SetBool("IsRunning", Mathf.Abs(direction) > 0.01f);
+    }
+
+    public void SetMovementOverride(float direction)
+    {
+        hasMovementOverride = true;
+        movementOverride = Mathf.Clamp(direction, -1f, 1f);
+    }
+
+    public void ClearMovementOverride()
+    {
+        hasMovementOverride = false;
+    }
+
+    // 既存スクリプトとの互換性を保つ
+    public void Move(float direction)
+    {
+        SetMovementOverride(direction);
+    }
+
+    public bool HasDetectedBase()
+    {
+        return hasDetectedBase;
+    }
+
+    public Transform GetBaseTarget()
+    {
+        return baseTarget;
+    }
+
+    public float GetMovementDirectionValue()
+    {
+        return GetMovementDirection();
     }
 
     public bool IsGrounded()
@@ -179,7 +271,8 @@ public class EnemyMove : MonoBehaviour
 
     public Transform GetPlayer()
     {
-        return player;
+        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        return playerObj != null ? playerObj.transform : null;
     }
 
     public Rigidbody2D GetRigidBody()
@@ -189,14 +282,13 @@ public class EnemyMove : MonoBehaviour
 
     void OnDrawGizmosSelected()
     {
-        if (groundCheck == null)
-            return;
+        if (groundCheck != null)
+        {
+            Gizmos.color = isGrounded ? Color.green : Color.red;
+            Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+        }
 
-        Gizmos.color = isGrounded ? Color.green : Color.red;
-
-        Gizmos.DrawWireSphere(
-            groundCheck.position,
-            groundCheckRadius
-        );
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, baseDetectionRange);
     }
 }
