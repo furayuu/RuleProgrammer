@@ -21,6 +21,7 @@ public class GameManager : MonoBehaviour
     public TMP_Text timerText;
     public TMP_Text roundText;
     public TMP_Text goldText;
+    public TMP_Text enemyCountText;
 
     [Header("参照設定")]
     public EnemySpawner enemySpawner;
@@ -29,6 +30,9 @@ public class GameManager : MonoBehaviour
     private bool isIntermission = true;
     private bool isWaveActive = false;
     private bool gameFinished = false;
+
+    private int waveEnemyTotal = 0;
+    private int waveEnemyDefeated = 0;
 
     public bool IsGameFinished => gameFinished;
 
@@ -65,6 +69,7 @@ public class GameManager : MonoBehaviour
         UpdateRoundUI();
         UpdateTimerUI();
         UpdateMoneyUI();
+        UpdateEnemyCountUI();
     }
 
     void Update()
@@ -211,6 +216,28 @@ public class GameManager : MonoBehaviour
             int remainingSeconds = Mathf.CeilToInt(Mathf.Max(timer, 0f));
             timerText.text = "Next wave: " + remainingSeconds;
         }
+    }
+
+    public void SetWaveEnemyCount(int total)
+    {
+        // ウェーブ開始時に敵の総数と撃破数を初期化する
+        waveEnemyTotal = total;
+        waveEnemyDefeated = 0;
+        UpdateEnemyCountUI();
+    }
+
+    public void RegisterEnemyDefeated()
+    {
+        // 現在のウェーブの撃破数を加算する
+        waveEnemyDefeated = Mathf.Min(waveEnemyDefeated + 1, waveEnemyTotal);
+        UpdateEnemyCountUI();
+    }
+
+    void UpdateEnemyCountUI()
+    {
+        // 敵の撃破数を「撃破数/総数」の形式で表示する
+        if (enemyCountText != null)
+            enemyCountText.text = waveEnemyDefeated + "/" + waveEnemyTotal;
     }
 
     public void UpdateMoneyUI()

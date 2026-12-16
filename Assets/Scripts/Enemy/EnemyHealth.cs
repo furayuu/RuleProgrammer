@@ -81,6 +81,10 @@ public class EnemyHealth : MonoBehaviour
 
         isDead = true;
 
+        // 敵の撃破数をウェーブUIに反映する
+        if (GameManager.Instance != null)
+            GameManager.Instance.RegisterEnemyDefeated();
+
         // Rush_Enemy の突進を停止する
         Rush_Enemy rushEnemy = GetComponent<Rush_Enemy>();
 
