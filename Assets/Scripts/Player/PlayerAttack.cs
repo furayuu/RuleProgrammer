@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class PlayerAttack : MonoBehaviour
 {
@@ -8,6 +9,7 @@ public class PlayerAttack : MonoBehaviour
     public enum DirectFruitType
     {
         Apple,
+        Cherry,
         Kiwi,
         Orange,
         Watermelon
@@ -24,7 +26,7 @@ public class PlayerAttack : MonoBehaviour
     }
 
     [Header("Direct Fruit List")]
-    [Tooltip("順番：AppleShoot / KiwiShoot / OrangeShoot / Melon")]
+    [Tooltip("順番：AppleShoot / CherryShoot / KiwiShoot / OrangeShoot / Melon")]
     public GameObject[] directFruitPrefabs;
 
     public DirectFruitType selectedDirectFruit;
@@ -34,6 +36,13 @@ public class PlayerAttack : MonoBehaviour
     public GameObject[] throwFruitPrefabs;
 
     public ThrowFruitType selectedThrowFruit;
+
+    [Header("Fruit UI")]
+    [Tooltip("直射水果のアイコン")]
+    public Image directFruitIcon;
+
+    [Tooltip("投擲水果のアイコン")]
+    public Image throwFruitIcon;
 
     [Header("Projectile")]
     public Transform firePoint;
@@ -88,6 +97,9 @@ public class PlayerAttack : MonoBehaviour
         }
 
         audioSource.playOnAwake = false;
+
+        // 選択中の水果アイコンを更新する
+        UpdateFruitIcons();
     }
 
     // 攻撃効果音を再生
@@ -131,6 +143,18 @@ public class PlayerAttack : MonoBehaviour
     {
         FaceMouse();
 
+        // Qキーで直射水果を切り替える
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            SwitchDirectFruit();
+        }
+
+        // Eキーで投擲水果を切り替える
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            SwitchThrowFruit();
+        }
+
         if (EventSystem.current != null &&
             EventSystem.current.IsPointerOverGameObject())
             return;
@@ -158,6 +182,74 @@ public class PlayerAttack : MonoBehaviour
             attackTimer =
                 attackCooldown / attackSpeedMultiplier;
         }
+    }
+
+
+    // 直射水果を次の種類に切り替える
+    void SwitchDirectFruit()
+    {
+        if (directFruitPrefabs == null || directFruitPrefabs.Length == 0)
+            return;
+
+        int count = System.Enum.GetValues(typeof(DirectFruitType)).Length;
+
+        for (int i = 1; i <= count; i++)
+        {
+            int index = ((int)selectedDirectFruit + i) % count;
+
+            if (index < directFruitPrefabs.Length && directFruitPrefabs[index] != null)
+            {
+                selectedDirectFruit = (DirectFruitType)index;
+                UpdateFruitIcons();
+                return;
+            }
+        }
+    }
+
+    // 投擲水果を次の種類に切り替える
+    void SwitchThrowFruit()
+    {
+        if (throwFruitPrefabs == null || throwFruitPrefabs.Length == 0)
+            return;
+
+        int count = System.Enum.GetValues(typeof(ThrowFruitType)).Length;
+
+        for (int i = 1; i <= count; i++)
+        {
+            int index = ((int)selectedThrowFruit + i) % count;
+
+            if (index < throwFruitPrefabs.Length && throwFruitPrefabs[index] != null)
+            {
+                selectedThrowFruit = (ThrowFruitType)index;
+                UpdateFruitIcons();
+                return;
+            }
+        }
+    }
+
+    // 選択中の水果Prefabから画像を取得してUIに表示する
+    void UpdateFruitIcons()
+    {
+        UpdateFruitIcon(directFruitIcon, GetDirectFruitPrefab());
+        UpdateFruitIcon(throwFruitIcon, GetThrowFruitPrefab());
+    }
+
+    // Prefab内のSpriteRendererから画像を取得する
+    void UpdateFruitIcon(Image icon, GameObject prefab)
+    {
+        if (icon == null || prefab == null)
+            return;
+
+        SpriteRenderer spriteRenderer = prefab.GetComponentInChildren<SpriteRenderer>(true);
+
+        if (spriteRenderer == null)
+        {
+            Debug.LogWarning(prefab.name + " にSpriteRendererがありません。");
+            return;
+        }
+
+        icon.sprite = spriteRenderer.sprite;
+        icon.enabled = icon.sprite != null;
     }
 
     // マウスの方向にプレイヤーを向ける

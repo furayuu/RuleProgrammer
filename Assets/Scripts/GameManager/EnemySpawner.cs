@@ -17,11 +17,6 @@ public class EnemySpawner : MonoBehaviour
     public int baseEnemyCount = 5;
     public int extraEnemiesPerRound = 5;
 
-    [Header("敵の生成間隔")]
-    public float spawnInterval = 2f;
-    public float intervalReductionPerRound = 0.15f;
-    public float minSpawnInterval = 0.5f;
-
     private Coroutine spawnCoroutine;
     private float totalWeight;
 
@@ -56,9 +51,6 @@ public class EnemySpawner : MonoBehaviour
         // 設定値が不正な値にならないように調整する
         baseEnemyCount = Mathf.Max(1, baseEnemyCount);
         extraEnemiesPerRound = Mathf.Max(0, extraEnemiesPerRound);
-        spawnInterval = Mathf.Max(0.1f, spawnInterval);
-        intervalReductionPerRound = Mathf.Max(0f, intervalReductionPerRound);
-        minSpawnInterval = Mathf.Max(0.1f, minSpawnInterval);
     }
 
     void CalculateTotalWeight()
@@ -126,17 +118,15 @@ public class EnemySpawner : MonoBehaviour
         // ウェーブ番号に応じて敵の数を計算する
         int enemyCount = baseEnemyCount + (round - 1) * extraEnemiesPerRound;
 
-        // ウェーブ番号に応じて敵の生成間隔を短くする
-        float interval = Mathf.Max(
-            minSpawnInterval,
-            spawnInterval - (round - 1) * intervalReductionPerRound
-        );
+        // 今回のウェーブの敵数をUIに設定する
+        if (GameManager.Instance != null)
+            GameManager.Instance.SetWaveEnemyCount(enemyCount);
 
         // 敵の生成処理を開始する
-        spawnCoroutine = StartCoroutine(SpawnEnemies(enemyCount, interval));
+        spawnCoroutine = StartCoroutine(SpawnEnemies(enemyCount));
     }
 
-    IEnumerator SpawnEnemies(int enemyCount, float interval)
+    IEnumerator SpawnEnemies(int enemyCount)
     {
         // 敵の生成中フラグを有効にする
         IsSpawning = true;
@@ -148,11 +138,12 @@ public class EnemySpawner : MonoBehaviour
 
             if (prefab != null)
             {
-                // スポーン地点に敵を生成してリストに登録する
+                // スポーン地点をランダムに選択する
                 Transform selectedSpawnPoint = GetRandomSpawnPoint();
 
                 if (selectedSpawnPoint != null)
                 {
+                    // 選択した地点に敵を生成してリストに登録する
                     GameObject enemy = Instantiate(
                         prefab,
                         selectedSpawnPoint.position,
@@ -167,10 +158,11 @@ public class EnemySpawner : MonoBehaviour
                 Debug.LogWarning("生成可能な敵Prefabが設定されていません。");
             }
 
-            // 次の敵を生成するまで待機する
+            // 次の敵を生成するまでランダムな時間待機する
             if (i < enemyCount - 1)
             {
-                yield return new WaitForSeconds(interval);
+                float randomInterval = Random.Range(0.5f, 2f);
+                yield return new WaitForSeconds(randomInterval);
             }
         }
 
@@ -226,6 +218,7 @@ public class EnemySpawner : MonoBehaviour
 
     Transform GetRandomSpawnPoint()
     {
+        // 有効なスポーン地点だけを取得する
         List<Transform> validPoints = new List<Transform>();
 
         foreach (Transform point in spawnPoints)
@@ -237,6 +230,7 @@ public class EnemySpawner : MonoBehaviour
         if (validPoints.Count == 0)
             return null;
 
+        // 有効な地点からランダムに選択する
         int index = Random.Range(0, validPoints.Count);
         return validPoints[index];
     }
