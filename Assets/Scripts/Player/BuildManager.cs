@@ -1,4 +1,5 @@
-    using UnityEngine;
+
+using UnityEngine;
 using UnityEngine.UI;
 
 public class BuildManager : MonoBehaviour
@@ -10,9 +11,17 @@ public class BuildManager : MonoBehaviour
 
     [Header("Ally Prefabs")]
     public GameObject appleAllyPrefab;
+    public GameObject bananaAllyPrefab;
+    public GameObject cherryAllyPrefab;
+    public GameObject orangeAllyPrefab;
+    public GameObject melonAllyPrefab;
 
     [Header("Cost")]
     public int appleCost = 15;
+    public int bananaCost = 25;
+    public int cherryCost = 35;
+    public int orangeCost = 35;
+    public int melonCost = 50;
 
     private BuildPoint currentBuildPoint;
 
@@ -26,6 +35,7 @@ public class BuildManager : MonoBehaviour
         if (buildPanel != null)
             buildPanel.SetActive(false);
     }
+
     void Update()
     {
         if (buildPanel == null || !buildPanel.activeSelf)
@@ -52,8 +62,6 @@ public class BuildManager : MonoBehaviour
 
         currentBuildPoint = point;
 
-        Debug.Log(buildPanel);
-
         buildPanel.SetActive(true);
 
         Time.timeScale = 0f;
@@ -71,23 +79,54 @@ public class BuildManager : MonoBehaviour
 
     public void BuildApple()
     {
+        BuildAlly(appleAllyPrefab, appleCost);
+    }
+
+    public void BuildBanana()
+    {
+        BuildAlly(bananaAllyPrefab, bananaCost);
+    }
+
+    public void BuildCherry()
+    {
+        BuildAlly(cherryAllyPrefab, cherryCost);
+    }
+
+    public void BuildOrange()
+    {
+        BuildAlly(orangeAllyPrefab, orangeCost);
+    }
+
+    public void BuildMelon()
+    {
+        BuildAlly(melonAllyPrefab, melonCost);
+    }
+
+    private void BuildAlly(GameObject prefab, int cost)
+    {
         if (currentBuildPoint == null)
             return;
 
-        if (appleAllyPrefab == null)
+        if (prefab == null)
         {
-            Debug.LogError("Apple Ally Prefab is Missing!");
+            Debug.LogError("Ally Prefab is Missing!");
             return;
         }
 
-        if (!GameManager.Instance.SpendMoney(appleCost))
+        if (GameManager.Instance == null)
+        {
+            Debug.LogError("GameManager Instance is Missing!");
+            return;
+        }
+
+        if (!GameManager.Instance.SpendMoney(cost))
         {
             Debug.Log("Not enough money");
             return;
         }
 
         GameObject ally = Instantiate(
-            appleAllyPrefab,
+            prefab,
             currentBuildPoint.buildPosition.position,
             Quaternion.identity);
 
@@ -106,6 +145,4 @@ public class BuildManager : MonoBehaviour
 
         CloseBuildMenu();
     }
-
-
 }
